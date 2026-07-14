@@ -44,7 +44,8 @@ setup(
         "puremagic",
         "aiohttp",
         "rdflib==7.0.0",
-        "pyLD",
+        # pyLD 3.0.0+ requires Python 3.10+ while `python_requires` still allows 3.8/3.9.
+        "pyLD<3.0.0",
         "pyshacl==v0.25.0",
         "nest-asyncio>=1.5.1",
         "pyparsing>=2.0.2",

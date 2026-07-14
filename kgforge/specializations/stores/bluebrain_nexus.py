@@ -1035,11 +1035,12 @@ class BlueBrainNexus(Store):
                 Filter(
                     operator="__eq__",
                     path=[
+                        Service.METADATA_UMBRELLA_FIELD,
                         (
                             deprecated_property_context_term.name
                             if deprecated_property_context_term is not None
                             else "_deprecated"
-                        )
+                        ),
                     ],
                     value=deprecated,
                 )
@@ -1058,11 +1059,12 @@ class BlueBrainNexus(Store):
                     Filter(
                         operator="__eq__",
                         path=[
+                            Service.METADATA_UMBRELLA_FIELD,
                             (
                                 project_property_context_term.name
                                 if project_property_context_term is not None
                                 else "_project"
-                            )
+                            ),
                         ],
                         value=_project,
                     )
