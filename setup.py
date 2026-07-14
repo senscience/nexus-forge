@@ -44,8 +44,7 @@ setup(
         "puremagic",
         "aiohttp",
         "rdflib==7.0.0",
-        # pyLD 3.0.0+ uses module-level `str | None` type syntax (PEP 604) which requires Python 3.10+;
-        # cap it while `python_requires` still allows 3.8/3.9.
+        # pyLD 3.0.0+ requires Python 3.10+ while `python_requires` still allows 3.8/3.9.
         "pyLD<3.0.0",
         "pyshacl==v0.25.0",
         "nest-asyncio>=1.5.1",
@@ -54,7 +53,7 @@ setup(
         "elasticsearch_dsl==7.4.0",
         "requests>=2.32.0,<3.0.0",
         "typing-extensions",
-        "jsonpath-ng"
+        "jsonpath-ng"g
     ],
     extras_require={
         "dev": [
