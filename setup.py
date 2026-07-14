@@ -53,7 +53,7 @@ setup(
         "elasticsearch_dsl==7.4.0",
         "requests>=2.32.0,<3.0.0",
         "typing-extensions",
-        "jsonpath-ng"g
+        "jsonpath-ng"
     ],
     extras_require={
         "dev": [
