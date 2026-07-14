@@ -53,6 +53,9 @@ from kgforge.core.wrappings.dict import wrap_dict
 
 class Service:
     REQUEST_TIMEOUT = DEFAULT_REQUEST_TIMEOUT
+    # Umbrella field under which Delta nests all `_`-prefixed system metadata in Elasticsearch documents
+    # (to avoid colliding with fields reserved by Elasticsearch Serverless at the root level).
+    METADATA_UMBRELLA_FIELD = "_nexus"
     NEXUS_NAMESPACE_FALLBACK = "https://bluebrain.github.io/nexus/vocabulary/"
     NEXUS_CONTEXT_FALLBACK = "https://bluebrain.github.io/nexus/contexts/resource.json"
     NEXUS_CONTEXT_SOURCE_FALLBACK = (
@@ -427,6 +430,28 @@ class Service:
             valid.append(resource)
         return valid
 
+    @staticmethod
+    def partition_metadata_and_data(
+            payload: Dict, metadata_terms, umbrella_field: str
+    ) -> Tuple[Dict, Dict]:
+        """Split a resource payload into its system metadata and its data.
+
+        A metadata field is any top-level key present in ``metadata_terms``. Elasticsearch documents additionally
+        nest all system metadata under a single ``umbrella_field``; its subkeys that are known metadata terms are
+        lifted out as metadata, and any other subkey is discarded. Flat payloads returned by the REST API carry the
+        metadata fields at the root instead and are unaffected by the umbrella handling.
+        """
+        metadata = {}
+        data = {}
+        for k, v in payload.items():
+            if k == umbrella_field and isinstance(v, dict):
+                metadata.update({mk: mv for mk, mv in v.items() if mk in metadata_terms})
+            elif k in metadata_terms:
+                metadata[k] = v
+            else:
+                data[k] = v
+        return metadata, data
+
     def to_resource(
             self, payload: Dict, sync_metadata: bool = True, **kwargs
     ) -> Resource:
@@ -441,13 +466,9 @@ class Service:
         if self.store_local_context in data_context:
             data_context.remove(self.store_local_context)
         data_context = data_context[0] if len(data_context) == 1 else data_context
-        metadata = {}
-        data = {}
-        for k, v in payload.items():
-            if k in self.metadata_context.terms.keys():
-                metadata[k] = v
-            else:
-                data[k] = v
+        metadata, data = self.partition_metadata_and_data(
+            payload, self.metadata_context.terms.keys(), self.METADATA_UMBRELLA_FIELD
+        )
 
         if (
                 self.model_context
